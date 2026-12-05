@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUser(data) {
+      return data.displayName is string && data.displayName.size() <= 64
+        && data.level is number && data.level >= 1
+        && data.xp is number && data.xp >= 0
+        && data.bestScore is number && data.bestScore >= 0;
+    }
+
+    function isValidLeaderboard(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 64
+        && data.subject is string && data.subject.size() <= 32
+        && data.grade is number
+        && data.score is number && data.score >= 0
+        && data.distance is number && data.distance >= 0
+        && data.won is bool;
+    }
+
+    function isValidPack(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.subject is string && data.subject.size() <= 32
+        && data.grade is number
+        && data.creatorId is string && data.creatorId == request.auth.uid
+        && data.creatorName is string && data.creatorName.size() <= 64
+        && data.isPublic is bool;
+    }
+
+    function isValidSession(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.subject is string && data.subject.size() <= 32
+        && data.grade is number
+        && data.score is number
+        && data.distance is number
+        && data.won is bool;
+    }
+
+    // Connectivity test probe
+    match /test/connection {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // User profiles & preferences
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming());
+      allow delete: if isOwner(userId);
+    }
+
+    // Public & Subject Leaderboards
+    match /leaderboard/{entryId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isValidLeaderboard(incoming());
+      allow update, delete: if false;
+    }
+
+    // Community Question Packs
+    match /questionPacks/{packId} {
+      allow get: if resource.data.isPublic == true || (isSignedIn() && resource.data.creatorId == request.auth.uid);
+      allow list: if resource.data.isPublic == true || (isSignedIn() && resource.data.creatorId == request.auth.uid);
+      allow create: if isSignedIn() && isValidPack(incoming());
+      allow update: if isSignedIn() && existing().creatorId == request.auth.uid && incoming().creatorId == request.auth.uid && isValidPack(incoming());
+      allow delete: if isSignedIn() && existing().creatorId == request.auth.uid;
+    }
+
+    // Game Session Logs
+    match /gameSessions/{sessionId} {
+      allow get, list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidSession(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Remix مغامرة البطل الطائر - طيران وأسئلة نسخة بدون نت ",
+  "description": "لعبة تعليمية وتفاعلية شيقة تجمع بين مغامرة الطيران وتحدي الأسئلة مع لوحة متصدرين سحابية وميزات فايربيس متقدمة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

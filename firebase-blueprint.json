@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information about registered players including avatar and game stats",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "email": { "type": "string", "maxLength": 128 },
+        "heroSkin": { "type": "string", "maxLength": 32 },
+        "heroColor": { "type": "string", "maxLength": 32 },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "totalGames": { "type": "number" },
+        "totalDistance": { "type": "number" },
+        "correctAnswers": { "type": "number" },
+        "wrongAnswers": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "level", "xp", "bestScore", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Score Entry",
+      "description": "Global and subject specific high scores submitted by players",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "heroSkin": { "type": "string", "maxLength": 32 },
+        "subject": { "type": "string", "maxLength": 32 },
+        "grade": { "type": "number" },
+        "score": { "type": "number" },
+        "distance": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "maxStreak": { "type": "number" },
+        "won": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "subject", "grade", "score", "distance", "won", "createdAt"]
+    },
+    "QuestionPack": {
+      "title": "Community Question Pack",
+      "description": "Custom question sets created and shared by educators and players",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "subject": { "type": "string", "maxLength": 32 },
+        "grade": { "type": "number" },
+        "lesson": { "type": "string", "maxLength": 120 },
+        "questionsCount": { "type": "number" },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 64 },
+        "playsCount": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "grade", "creatorId", "creatorName", "isPublic", "createdAt"]
+    },
+    "GameSession": {
+      "title": "Player Flight Session Record",
+      "description": "Detailed log of a flight run for stats and history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 32 },
+        "grade": { "type": "number" },
+        "lesson": { "type": "string", "maxLength": 120 },
+        "score": { "type": "number" },
+        "distance": { "type": "number" },
+        "maxStreak": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "wrongCount": { "type": "number" },
+        "giftsCount": { "type": "number" },
+        "hitsCount": { "type": "number" },
+        "won": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "grade", "score", "distance", "won", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile and personal stats"
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "High score leaderboard entries"
+    },
+    "/questionPacks/{packId}": {
+      "schema": { "$ref": "#/entities/QuestionPack" },
+      "description": "Community question packs"
+    },
+    "/gameSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GameSession" },
+      "description": "Individual game flight session logs"
+    }
+  }
+}
